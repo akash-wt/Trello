@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -13,74 +8,66 @@ datasource db {
 }
 
 model User {
-  id    Int    @id @default(autoincrement())
-  email String @unique
-  name  String
-
-  membership    membership[]
-  issueMapped   IssueMapping[]
+  id            Int             @id @default(autoincrement())
+  email         String          @unique
+  name          String
   issueComments IssueComments[]
+  issueMapped   IssueMapping[]
+  membership    membership?
 }
 
 model Org {
-  id          Int     @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   name        String
   description String?
-
-  memberships membership[]
   boards      Board[]
+  memberships membership[]
 }
 
-// User <-> Org (M:M)
 model membership {
   id     Int             @id @default(autoincrement())
   userId Int             @unique
   orgId  Int
   role   memenershipRole @default(MEMBER)
-
-  user User @relation(fields: [userId], references: [id])
-  org  Org  @relation(fields: [orgId], references: [id])
+  org    Org             @relation(fields: [orgId], references: [id])
+  user   User            @relation(fields: [userId], references: [id])
 }
 
 model Board {
-  id    Int    @id @default(autoincrement())
-  title String
-  orgId Int
-
+  id      Int       @id @default(autoincrement())
+  title   String
+  orgId   Int
   org     Org       @relation(fields: [orgId], references: [id])
   issues  Issue[]
   section Section[]
 }
 
 model Issue {
-  id          Int     @id @default(autoincrement())
-  title       String
-  description String?
-  boardId     Int
-  sectionId   Int
-
+  id            Int             @id @default(autoincrement())
+  title         String
+  description   String?
+  boardId       Int
+  sectionId     Int
   board         Board           @relation(fields: [boardId], references: [id])
-  section       Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
-  issueMappings IssueMapping[]
+  section       Section         @relation(fields: [sectionId], references: [id])
   comments      IssueComments[]
+  issueMappings IssueMapping[]
 }
 
 model Section {
-  id      Int    @id @default(autoincrement())
+  id      Int     @id @default(autoincrement())
   title   String
   boardId Int
-
-  board Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  issue Issue[]
+  issue   Issue[]
+  board   Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
 }
 
 model IssueMapping {
-  id      Int @id @default(autoincrement())
+  id      Int   @id @default(autoincrement())
   userId  Int
   issueId Int
-
-  user  User  @relation(fields: [userId], references: [id])
-  issue Issue @relation(fields: [issueId], references: [id])
+  issue   Issue @relation(fields: [issueId], references: [id])
+  user    User  @relation(fields: [userId], references: [id])
 
   @@unique([userId, issueId])
 }
@@ -90,9 +77,8 @@ model IssueComments {
   content String
   issueId Int
   userId  Int
-
-  user  User  @relation(fields: [userId], references: [id])
-  issue Issue @relation(fields: [issueId], references: [id])
+  issue   Issue  @relation(fields: [issueId], references: [id])
+  user    User   @relation(fields: [userId], references: [id])
 }
 
 enum memenershipRole {

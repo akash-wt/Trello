@@ -7,6 +7,9 @@
     "@types/bun": "latest",
     "@types/pg": "^8.21.0"
   },
+  "exports": {
+    "./client": "./index.ts"
+  },
   "peerDependencies": {
     "typescript": "^5"
   },
