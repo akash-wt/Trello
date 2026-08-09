@@ -22,6 +22,7 @@ model Org {
   description String?
   boards      Board[]
   memberships membership[]
+  invitations Invitation[]
 }
 
 model membership {
@@ -29,7 +30,7 @@ model membership {
   userId Int             @unique
   orgId  Int
   role   memenershipRole @default(MEMBER)
-  org    Org             @relation(fields: [orgId], references: [id])
+  org    Org             @relation(fields: [orgId], references: [id], onDelete: Cascade)
   user   User            @relation(fields: [userId], references: [id])
 }
 
@@ -37,7 +38,7 @@ model Board {
   id      Int       @id @default(autoincrement())
   title   String
   orgId   Int
-  org     Org       @relation(fields: [orgId], references: [id])
+  org     Org       @relation(fields: [orgId], references: [id], onDelete: Cascade)
   issues  Issue[]
   section Section[]
 }
@@ -48,8 +49,8 @@ model Issue {
   description   String?
   boardId       Int
   sectionId     Int
-  board         Board           @relation(fields: [boardId], references: [id])
-  section       Section         @relation(fields: [sectionId], references: [id])
+  board         Board           @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  section       Section         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   comments      IssueComments[]
   issueMappings IssueMapping[]
 }
@@ -66,7 +67,7 @@ model IssueMapping {
   id      Int   @id @default(autoincrement())
   userId  Int
   issueId Int
-  issue   Issue @relation(fields: [issueId], references: [id])
+  issue   Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
   user    User  @relation(fields: [userId], references: [id])
 
   @@unique([userId, issueId])
@@ -77,8 +78,25 @@ model IssueComments {
   content String
   issueId Int
   userId  Int
-  issue   Issue  @relation(fields: [issueId], references: [id])
+  issue   Issue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
   user    User   @relation(fields: [userId], references: [id])
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model Invitation {
+  id        Int              @id @default(autoincrement())
+  email     String
+  orgId     Int
+  status    InvitationStatus @default(PENDING)
+  org       Org              @relation(fields: [orgId], references: [id])
+  createdAt DateTime         @default(now())
+
+  @@unique([email, orgId])
 }
 
 enum memenershipRole {
